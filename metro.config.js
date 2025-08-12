@@ -10,10 +10,9 @@ const exclusionList = require('metro-config/src/defaults/exclusionList');
  */
 const defaultConfig = getDefaultConfig(__dirname);
 
-// Force Metro to use the root's single copy of react and react-native and ignore
-// any nested node_modules that could cause duplicate React copies (invalid hooks).
+// Force Metro to use the root's single copy of react and react-native and avoid
+// watching or resolving from any non-existent nested app directories.
 const config = {
-  watchFolders: [path.resolve(__dirname, 'bitbybit-tech-triathlon')],
   resolver: {
     ...defaultConfig.resolver,
     disableHierarchicalLookup: true,
@@ -22,14 +21,7 @@ const config = {
       react: path.resolve(__dirname, 'node_modules/react'),
       'react-native': path.resolve(__dirname, 'node_modules/react-native'),
     },
-    blockList: exclusionList([
-      // If the nested app has its own node_modules, exclude it from resolution
-      new RegExp(
-        `${path
-          .resolve(__dirname, 'bitbybit-tech-triathlon', 'node_modules')
-          .replace(/\\/g, '\\\\')}[\\/].*`
-      ),
-    ]),
+    blockList: exclusionList([]),
   },
 };
 

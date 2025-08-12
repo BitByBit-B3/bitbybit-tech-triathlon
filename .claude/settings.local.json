@@ -14,7 +14,8 @@
       "Bash(robocopy:*)",
       "Bash(powershell:*)",
       "Bash(rm:*)",
-      "Bash(.gradlew.bat clean)"
+      "Bash(.gradlew.bat clean)",
+      "Bash(git add:*)"
     ],
     "deny": []
   }

@@ -94,15 +94,6 @@ yarn-debug.log*
 .env.test.local
 .env.production.local
 
-# Firebase
-google-services.json
-GoogleService-Info.plist
-firebase.json
-.firebaserc
-firebaseConfig.js
-firebaseConfig.ts
-src/config/firebaseConfig.js
-src/config/firebaseConfig.ts
 
 # Editor directories and files
 .vscode/

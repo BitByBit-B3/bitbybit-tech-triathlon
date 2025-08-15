@@ -177,7 +177,7 @@ const ServicesScreen = () => {
   return (
     <SafeAreaView style={commonStyles.container}>
       <Header title="Services" showProfile={true} />
-      <ScrollView contentContainerStyle={commonStyles.content}>
+      <ScrollView contentContainerStyle={[commonStyles.content, { paddingHorizontal: 16 }]}>
         <View style={servicesStyles.tabContainer}>
           <TouchableOpacity
             style={[

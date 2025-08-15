@@ -56,7 +56,7 @@ export const headerStyles = StyleSheet.create({
     marginBottom: spacing.xxxl,
   },
   welcomeTitle: {
-    fontSize: 28,
+    fontSize: 20,
     fontWeight: 'bold',
     color: colors.text,
     marginBottom: spacing.sm,

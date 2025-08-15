@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import Header from '../components/Header';
 
 interface Message {
@@ -10,6 +11,7 @@ interface Message {
 }
 
 const ChatScreen = () => {
+  const navigation = useNavigation();
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
@@ -65,10 +67,16 @@ const ChatScreen = () => {
   };
 
   const quickActions = [
-    'Birth Certificate',
-    'NIC Registration', 
-    'Marriage Certificate',
+    { title: 'DS Appointment', screen: 'DSAppointment' },
+    { title: 'Vehicle License Renewal', screen: 'VehicleLicense' },
+    { title: 'Certificate Copy', screen: 'CertificateCopy' },
+    { title: 'Traffic Fines', screen: 'TrafficFines' },
+    { title: 'Vehicle Information', screen: 'VehicleInfo' },
   ];
+
+  const handleQuickActionPress = (action: { title: string; screen: string }) => {
+    navigation.navigate(action.screen as never);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -116,9 +124,9 @@ const ChatScreen = () => {
                     <TouchableOpacity
                       key={index}
                       style={styles.quickActionInlineButton}
-                      onPress={() => sendMessage(action)}
+                      onPress={() => handleQuickActionPress(action)}
                     >
-                      <Text style={styles.quickActionInlineText}>{action}</Text>
+                      <Text style={styles.quickActionInlineText}>{action.title}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>

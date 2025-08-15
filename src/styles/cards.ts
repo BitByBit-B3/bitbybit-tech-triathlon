@@ -43,6 +43,7 @@ export const cardStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     ...commonStyles.shadow,
+    marginBottom: spacing.md,
   },
   listItem: {
     flexDirection: 'row',

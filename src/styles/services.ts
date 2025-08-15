@@ -5,19 +5,20 @@ export const servicesStyles = StyleSheet.create({
   tabContainer: {
     flexDirection: 'row',
     backgroundColor: colors.backgroundLight,
-    borderRadius: borderRadius.md,
+    borderRadius: borderRadius.round,
     padding: spacing.xs,
     marginBottom: spacing.xl,
+    marginHorizontal: spacing.lg,
   },
   tab: {
     flex: 1,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
-    borderRadius: borderRadius.md,
+    borderRadius: borderRadius.round,
     alignItems: 'center',
   },
   activeTab: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.black,
     ...commonStyles.shadowLight,
   },
   tabText: {
@@ -25,17 +26,18 @@ export const servicesStyles = StyleSheet.create({
     color: colors.textSecondary,
   },
   activeTabText: {
-    color: colors.text,
+    color: colors.white,
     fontWeight: '600',
   },
   servicesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
+    alignItems: 'flex-start',
   },
   serviceCard: {
     width: '45%',
-    height: 120,
+    height: 160,
     backgroundColor: colors.white,
     borderRadius: borderRadius.lg,
     padding: spacing.lg,
@@ -45,11 +47,10 @@ export const servicesStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     marginBottom: spacing.lg,
+    marginHorizontal: spacing.xs,
   },
   lastCard: {
-    alignSelf: 'center',
-    marginLeft: 'auto',
-    marginRight: 'auto',
+    alignSelf: 'flex-start',
   },
   serviceIcon: {
     fontSize: 32,

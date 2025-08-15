@@ -22,6 +22,18 @@ import {
 const HomeScreen = () => {
   const navigation = useNavigation();
 
+  const quickSuggestions = [
+    { id: 1, title: 'DS Appointment', screen: 'DSAppointment' },
+    { id: 2, title: 'Vehicle License Renewal', screen: 'VehicleLicense' },
+    { id: 3, title: 'Certificate Copy', screen: 'CertificateCopy' },
+    { id: 4, title: 'Traffic Fines', screen: 'TrafficFines' },
+    { id: 5, title: 'Vehicle Information', screen: 'VehicleInfo' },
+  ];
+
+  const handleQuickSuggestionPress = (screen: string) => {
+    navigation.navigate(screen as never);
+  };
+
   const recentActivities = [
     {
       id: 1,
@@ -117,21 +129,15 @@ const HomeScreen = () => {
         <View style={styles.quickSuggestionsSection}>
           <Text style={styles.sectionTitle}>Quick Suggestions</Text>
           <View style={styles.quickSuggestionsGrid}>
-            <TouchableOpacity style={styles.suggestionButton} onPress={() => navigation.navigate('Services' as never)}>
-              <Text style={styles.suggestionButtonText}>NIC Registration</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity style={styles.suggestionButton} onPress={() => navigation.navigate('CertificateCopy' as never)}>
-              <Text style={styles.suggestionButtonText}>Certificate Renewal</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity style={styles.suggestionButton} onPress={() => navigation.navigate('CertificateCopy' as never)}>
-              <Text style={styles.suggestionButtonText}>Certificate Renewal</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity style={styles.suggestionButton} onPress={() => navigation.navigate('CertificateCopy' as never)}>
-              <Text style={styles.suggestionButtonText}>Certificate Renewal</Text>
-            </TouchableOpacity>
+            {quickSuggestions.map((suggestion) => (
+              <TouchableOpacity 
+                key={suggestion.id}
+                style={styles.suggestionButton} 
+                onPress={() => handleQuickSuggestionPress(suggestion.screen)}
+              >
+                <Text style={styles.suggestionButtonText}>{suggestion.title}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
         </View>
 
@@ -214,7 +220,7 @@ const HomeScreen = () => {
 
 const styles = StyleSheet.create({
   goviSection: {
-    backgroundColor: colors.backgroundLight,
+    backgroundColor: colors.white,
     borderRadius: borderRadius.lg,
     padding: spacing.lg,
     marginHorizontal: spacing.lg,
@@ -241,7 +247,12 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   quickSuggestionsSection: {
+    borderRadius: borderRadius.lg,
     marginBottom: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.black,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.lg,
   },
   quickSuggestionsGrid: {
     flexDirection: 'row',
@@ -265,7 +276,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   askAnythingSection: {
-    backgroundColor: colors.backgroundDark,
+    backgroundColor: colors.black,
     borderRadius: borderRadius.lg,
     padding: spacing.lg,
     marginHorizontal: spacing.lg,
@@ -287,6 +298,7 @@ const styles = StyleSheet.create({
   },
   popularServicesSection: {
     marginBottom: spacing.xl,
+    gap: spacing.md,
   },
   serviceHeader: {
     flexDirection: 'row',

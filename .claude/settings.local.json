@@ -19,7 +19,9 @@
       "Bash(git push:*)",
       "Bash(find:*)",
       "Bash(taskkill:*)",
-      "Bash(npm start)"
+      "Bash(npm start)",
+      "mcp__ide__getDiagnostics",
+      "Bash(mv:*)"
     ],
     "deny": []
   }

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { User } from 'firebase/auth';
-import authService, { UserData } from '../services/authService';
+import { onAuthStateChange, getUserProfile, signOutUser, UserData } from '../services/authService';
 
 interface AuthContextType {
   user: User | null;
@@ -23,14 +23,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const refreshUserData = async () => {
     if (user) {
-      const data = await authService.getUserData(user.uid);
-      setUserData(data);
+      const result = await getUserProfile(user.uid);
+      setUserData(result.success ? result.user : null);
     }
   };
 
   const signOut = async () => {
     try {
-      await authService.signOut();
+      await signOutUser();
       setUser(null);
       setUserData(null);
     } catch (error) {
@@ -39,13 +39,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   useEffect(() => {
-    const unsubscribe = authService.onAuthStateChanged(async (firebaseUser) => {
+    const unsubscribe = onAuthStateChange(async (firebaseUser) => {
       setUser(firebaseUser);
       
       if (firebaseUser) {
         // Fetch additional user data from Firestore
-        const data = await authService.getUserData(firebaseUser.uid);
-        setUserData(data);
+        const result = await getUserProfile(firebaseUser.uid);
+        setUserData(result.success ? result.user : null);
       } else {
         setUserData(null);
       }

@@ -21,7 +21,7 @@ const EmailVerificationScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Header title="Verify Email" />
+        <Header title="Verify Email" showProfile={true} />
 
         <Text style={styles.subtitle}>Enter the 6-digit code sent to {route.params?.email || 'your email'}</Text>
         <View style={styles.form}>

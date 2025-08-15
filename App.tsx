@@ -3,8 +3,9 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StatusBar } from 'react-native';
+import { StatusBar, View, ActivityIndicator } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 
 // Import screens
 import AuthScreen from './src/screens/AuthScreen';
@@ -27,6 +28,8 @@ import VehicleLicenseScreen from './src/screens/VehicleLicenseScreen';
 import TrafficFinesScreen from './src/screens/TrafficFinesScreen';
 import VehicleLicenseSuccessScreen from './src/screens/VehicleLicenseSuccessScreen';
 import SignupDocumentsScreen from './src/screens/SignupDocumentsScreen';
+import UpdateProfileScreen from './src/screens/UpdateProfileScreen';
+import CompleteProfileScreen from './src/screens/CompleteProfileScreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -96,34 +99,60 @@ function MainTabs() {
   );
 }
 
-function App() {
+function AppNavigator() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' }}>
+        <ActivityIndicator size="large" color="#000000" />
+      </View>
+    );
+  }
+
   return (
     <NavigationContainer>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
       <Stack.Navigator 
-        initialRouteName="Auth"
         screenOptions={{
           headerShown: false,
         }}
       >
-        <Stack.Screen name="Auth" component={AuthScreen} />
-        <Stack.Screen name="Main" component={MainTabs} />
-        <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
-        <Stack.Screen name="Profile" component={ProfileScreen} />
-        <Stack.Screen name="Notifications" component={NotificationsScreen} />
-        <Stack.Screen name="PasswordReset" component={PasswordResetScreen} />
-        <Stack.Screen name="EmailVerification" component={EmailVerificationScreen} />
-        <Stack.Screen name="SignupDocuments" component={SignupDocumentsScreen} />
-        <Stack.Screen name="VehicleInfo" component={VehicleInfoScreen} />
-        <Stack.Screen name="DSAppointment" component={DSAppointmentScreen} />
-        <Stack.Screen name="DSAppointmentSuccess" component={DSAppointmentSuccessScreen} />
-        <Stack.Screen name="CertificateCopy" component={CertificateCopyScreen} />
-        <Stack.Screen name="CertificateCopySuccess" component={CertificateCopySuccessScreen} />
-        <Stack.Screen name="VehicleLicense" component={VehicleLicenseScreen} />
-        <Stack.Screen name="VehicleLicenseSuccess" component={VehicleLicenseSuccessScreen} />
-        <Stack.Screen name="TrafficFines" component={TrafficFinesScreen} />
+        {user ? (
+          // User is authenticated
+          <>
+            <Stack.Screen name="Main" component={MainTabs} />
+            <Stack.Screen name="CompleteProfile" component={CompleteProfileScreen} />
+            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+            <Stack.Screen name="Profile" component={ProfileScreen} />
+            <Stack.Screen name="Notifications" component={NotificationsScreen} />
+            <Stack.Screen name="PasswordReset" component={PasswordResetScreen} />
+            <Stack.Screen name="EmailVerification" component={EmailVerificationScreen} />
+            <Stack.Screen name="SignupDocuments" component={SignupDocumentsScreen} />
+            <Stack.Screen name="VehicleInfo" component={VehicleInfoScreen} />
+            <Stack.Screen name="DSAppointment" component={DSAppointmentScreen} />
+            <Stack.Screen name="DSAppointmentSuccess" component={DSAppointmentSuccessScreen} />
+            <Stack.Screen name="CertificateCopy" component={CertificateCopyScreen} />
+            <Stack.Screen name="CertificateCopySuccess" component={CertificateCopySuccessScreen} />
+            <Stack.Screen name="VehicleLicense" component={VehicleLicenseScreen} />
+            <Stack.Screen name="VehicleLicenseSuccess" component={VehicleLicenseSuccessScreen} />
+            <Stack.Screen name="TrafficFines" component={TrafficFinesScreen} />
+            <Stack.Screen name="UpdateProfile" component={UpdateProfileScreen} />
+          </>
+        ) : (
+          // User is not authenticated
+          <Stack.Screen name="Auth" component={AuthScreen} />
+        )}
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppNavigator />
+    </AuthProvider>
   );
 }
 

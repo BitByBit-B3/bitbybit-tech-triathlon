@@ -35,6 +35,16 @@ local.properties
 !debug.keystore
 .kotlin/
 
+# Android build artifacts
+/android/app/build/
+/android/.gradle/
+/android/.idea/
+
+# iOS build artifacts
+/ios/build/
+/ios/Pods/
+/ios/DerivedData/
+
 # node.js
 #
 node_modules/
@@ -87,6 +97,12 @@ yarn-debug.log*
 # Firebase
 google-services.json
 GoogleService-Info.plist
+firebase.json
+.firebaserc
+firebaseConfig.js
+firebaseConfig.ts
+src/config/firebaseConfig.js
+src/config/firebaseConfig.ts
 
 # Editor directories and files
 .vscode/
@@ -172,3 +188,6 @@ jspm_packages/
 
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test
+
+# Documentation files (unless explicitly needed)
+*.pdf

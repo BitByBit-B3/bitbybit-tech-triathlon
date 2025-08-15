@@ -1,89 +1,57 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { useNavigation } from '@react-navigation/native';
+import type { RootStackScreenProps } from '../types/navigation';
+import { headerStyles, colors } from '../styles';
 
 type HeaderProps = {
   title: string;
   showBack?: boolean;
   showNotification?: boolean;
+  showProfile?: boolean;
 };
 
-const Header: React.FC<HeaderProps> = ({ title, showBack = true, showNotification = true }) => {
-  const navigation = useNavigation();
+const Header: React.FC<HeaderProps> = ({ title, showBack = true, showNotification = true, showProfile = false }) => {
+  const navigation = useNavigation<RootStackScreenProps<any>['navigation']>();
 
   return (
-    <View style={styles.container}>
+    <View style={headerStyles.container}>
       {/* Left */}
-      <View style={styles.sideFixed}>
+      <View style={headerStyles.leftSection}>
         {showBack ? (
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton}>
-            <Text style={styles.iconText}>‹</Text>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={headerStyles.iconButton}>
+            <Text style={headerStyles.iconText}>‹</Text>
           </TouchableOpacity>
         ) : (
-          <View style={styles.iconButton} />
+          <View style={headerStyles.iconButton} />
+        )}
+        {showProfile && (
+          <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={headerStyles.profileButton}>
+            <Feather name="user" size={24} color={colors.text} />
+          </TouchableOpacity>
         )}
       </View>
 
       {/* Center */}
-      <View style={styles.center}>
-        <Text style={styles.title}>{title}</Text>
+      <View style={headerStyles.center}>
+        <Text style={headerStyles.title}>{title}</Text>
       </View>
 
       {/* Right */}
-      <View style={styles.sideFixed}>
+      <View style={headerStyles.sideFixed}>
         {showNotification ? (
-          <TouchableOpacity onPress={() => navigation.navigate('Notifications' as never)} style={styles.iconButton}>
-            <Feather name="bell" size={20} color="#000000" />
+          <TouchableOpacity onPress={() => navigation.navigate('Notifications')} style={headerStyles.iconButton}>
+            <Feather name="bell" size={20} color={colors.text} />
           </TouchableOpacity>
         ) : (
-          <View style={styles.iconButton} />
+          <View style={headerStyles.iconButton} />
         )}
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 60,
-    paddingHorizontal: 12,
-    paddingBottom: 12,
-    backgroundColor: 'transparent',
-  },
-  sideFixed: {
-    width: 44,
-    height: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconButton: {
-    width: 44,
-    height: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  iconText: {
-    fontSize: 28,
-    color: '#000000',
-    fontWeight: 'bold',
-  },
-  
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#000000',
-    textAlign: 'center',
-  },
-});
 
 export default Header;
 

@@ -1,57 +1,185 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView, Alert } from 'react-native';
+import { 
+  View, 
+  Text, 
+  TextInput, 
+  TouchableOpacity, 
+  StyleSheet, 
+  SafeAreaView, 
+  ScrollView, 
+  Alert 
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import Feather from 'react-native-vector-icons/Feather';
 import Header from '../components/Header';
+import { 
+  commonStyles, 
+  cardStyles, 
+  colors, 
+  spacing, 
+  typography,
+  borderRadius 
+} from '../styles';
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
-  const [fullName, setFullName] = useState('Nimal Perera');
-  const [email, setEmail] = useState('nimal@example.com');
-  const [phone, setPhone] = useState('0771234567');
 
   const handleSave = () => {
-    Alert.alert('Saved', 'Your profile has been updated.');
+    Alert.alert('Success', 'Profile updated successfully!');
+    // Navigate back to settings or previous screen
     navigation.goBack();
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Header title="Profile" />
+    <SafeAreaView style={commonStyles.container}>
+      <Header title="PROFILE" showNotification={false} />
+      <ScrollView contentContainerStyle={commonStyles.content}>
 
-        <View style={styles.form}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Full Name</Text>
-            <TextInput style={styles.input} value={fullName} onChangeText={setFullName} />
+        {/* Profile Avatar Section */}
+        <View style={styles.avatarSection}>
+          <View style={styles.avatar}>
+            <Feather name="user" size={32} color={colors.textSecondary} />
           </View>
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email</Text>
-            <TextInput style={styles.input} value={email} onChangeText={setEmail} autoCapitalize="none" />
+          <Text style={styles.userName}>Arun Silva</Text>
+          <Text style={styles.userEmail}>arun.silva@email.com</Text>
+        </View>
+
+        {/* Profile Information */}
+        <View style={styles.infoSection}>
+          <View style={styles.infoItem}>
+            <View style={styles.iconContainer}>
+              <Feather name="credit-card" size={20} color={colors.textSecondary} />
+            </View>
+            <View style={styles.infoContent}>
+              <Text style={styles.infoLabel}>NIC Number</Text>
+              <Text style={styles.infoValue}>198501010000</Text>
+            </View>
           </View>
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Phone</Text>
-            <TextInput style={styles.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+
+          <View style={styles.infoItem}>
+            <View style={styles.iconContainer}>
+              <Feather name="phone" size={20} color={colors.textSecondary} />
+            </View>
+            <View style={styles.infoContent}>
+              <Text style={styles.infoLabel}>Contact Number</Text>
+              <Text style={styles.infoValue}>+94 77 123 4567</Text>
+            </View>
           </View>
         </View>
 
-        <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-          <Text style={styles.saveButtonText}>Save Changes</Text>
-        </TouchableOpacity>
+        {/* Action Buttons */}
+        <View style={styles.actionSection}>
+          <TouchableOpacity 
+            style={styles.editButton}
+            onPress={() => navigation.navigate('UpdateProfile' as never)}
+          >
+            <View style={styles.iconContainer}>
+              <Feather name="edit" size={20} color={colors.textSecondary} />
+            </View>
+            <Text style={styles.actionText}>Edit Profile</Text>
+            <Feather name="chevron-right" size={20} color={colors.gray} />
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.editButton}
+            onPress={() => navigation.navigate('ChangePassword' as never)}
+          >
+            <View style={styles.iconContainer}>
+              <Feather name="lock" size={20} color={colors.textSecondary} />
+            </View>
+            <Text style={styles.actionText}>Change Password</Text>
+            <Feather name="chevron-right" size={20} color={colors.gray} />
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFFFFF' },
-  content: { paddingTop: 60, paddingBottom: 24 },
-  form: { padding: 16 },
-  inputContainer: { marginBottom: 20 },
-  label: { fontSize: 14, fontWeight: '500', color: '#000000', marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: '#D9D9D9', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, color: '#000000', backgroundColor: '#FFFFFF' },
-  saveButton: { backgroundColor: '#000000', borderRadius: 8, paddingVertical: 16, alignItems: 'center', marginHorizontal: 16 },
-  saveButtonText: { fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' },
+  avatarSection: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    margin: spacing.lg,
+    alignItems: 'center',
+    ...commonStyles.shadow,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: colors.backgroundLight,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  userName: {
+    ...typography.h4,
+    marginBottom: spacing.xs,
+  },
+  userEmail: {
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+  },
+  infoSection: {
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.lg,
+  },
+  infoItem: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    ...commonStyles.shadowLight,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+  },
+  iconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.backgroundLight,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: spacing.md,
+  },
+  infoContent: {
+    flex: 1,
+  },
+  infoLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginBottom: spacing.xs,
+  },
+  infoValue: {
+    ...typography.label,
+    color: colors.text,
+  },
+  actionSection: {
+    marginHorizontal: spacing.lg,
+  },
+  editButton: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    ...commonStyles.shadowLight,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+  },
+  actionText: {
+    ...typography.label,
+    color: colors.text,
+    flex: 1,
+    marginLeft: spacing.md,
+  },
 });
 
 export default ProfileScreen;
-

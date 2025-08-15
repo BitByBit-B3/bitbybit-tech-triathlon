@@ -15,7 +15,11 @@
       "Bash(powershell:*)",
       "Bash(rm:*)",
       "Bash(.gradlew.bat clean)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git push:*)",
+      "Bash(find:*)",
+      "Bash(taskkill:*)",
+      "Bash(npm start)"
     ],
     "deny": []
   }

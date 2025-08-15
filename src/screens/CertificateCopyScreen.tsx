@@ -10,357 +10,151 @@ import {
   Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { RootStackScreenProps } from '../types/navigation';
+import Feather from 'react-native-vector-icons/Feather';
+import Header from '../components/Header';
 
 const CertificateCopyScreen = () => {
-  const navigation = useNavigation();
-  const [formData, setFormData] = useState({
-    certificateType: '',
-    applicantName: '',
-    applicantNIC: '',
-    relationshipToSubject: '',
-    subjectName: '',
-    subjectNIC: '',
-    birthDate: '',
-    birthPlace: '',
-    fatherName: '',
-    motherName: '',
-    copies: '1',
-    deliveryMethod: 'pickup',
-    address: '',
-    phoneNumber: '',
-    email: '',
-  });
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const navigation = useNavigation<RootStackScreenProps<'CertificateCopy'>['navigation']>();
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [numberOfCopies, setNumberOfCopies] = useState('');
+  const [currentStep, setCurrentStep] = useState<'category' | 'copies' | 'review' | 'payment'>('category');
 
-  const certificateTypes = [
-    { value: 'birth', label: 'Birth Certificate' },
-    { value: 'marriage', label: 'Marriage Certificate' },
-    { value: 'death', label: 'Death Certificate' },
-    { value: 'divorce', label: 'Divorce Certificate' },
+  const categories = [
+    'Select a category', 'Birth Certificate', 'Marriage Certificate', 'Death Certificate', 'NIC'
   ];
 
-  const relationships = [
-    'Self', 'Spouse', 'Child', 'Parent', 'Sibling', 'Guardian', 'Legal Representative'
-  ];
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData({ ...formData, [field]: value });
-  };
-
-  const getCertificateFee = () => {
-    const baseFee = 100;
-    const copiesCount = parseInt(formData.copies, 10) || 1;
-    const deliveryFee = formData.deliveryMethod === 'courier' ? 500 : 0;
-    return (baseFee * copiesCount) + deliveryFee;
-  };
-
-  const handleSubmit = () => {
-    // Basic validation
-    if (!formData.certificateType || !formData.applicantName || !formData.applicantNIC || 
-        !formData.subjectName || !formData.subjectNIC) {
-      Alert.alert('Error', 'Please fill in all required fields');
-      return;
+  const handleContinue = () => {
+    if (currentStep === 'category') {
+      if (!selectedCategory || selectedCategory === 'Select a category') {
+        Alert.alert('Error', 'Please select a category');
+        return;
+      }
+      setCurrentStep('copies');
+    } else if (currentStep === 'copies') {
+      if (!numberOfCopies) {
+        Alert.alert('Error', 'Please enter number of copies');
+        return;
+      }
+      setCurrentStep('review');
+    } else if (currentStep === 'review') {
+      setCurrentStep('payment');
+    } else {
+      navigation.navigate('CertificateCopySuccess');
     }
-
-    // @ts-ignore
-    navigation.navigate('CertificateCopySuccess');
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity 
-            style={styles.backButton} 
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.backButtonText}>‹</Text>
-          </TouchableOpacity>
-          <Text style={styles.title}>Certificate Copy</Text>
-          <View style={styles.placeholder} />
-        </View>
+        <Header title="CERTIFICATE COPY" showNotification={false} showProfile={true} />
 
-        {/* Stepper */}
-        <View style={styles.stepper}>
-          {[1,2,3].map(s => (
-            <View key={s} style={[styles.stepDot, step >= s && styles.stepDotActive]} />
-          ))}
-        </View>
-
-        {/* Step 1: Certificate Type */}
-        {step === 1 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Certificate Type</Text>
-          <View style={styles.typeContainer}>
-            {certificateTypes.map((type) => (
-              <TouchableOpacity
-                key={type.value}
-                style={[
-                  styles.typeOption,
-                  formData.certificateType === type.value && styles.typeOptionSelected
-                ]}
-                onPress={() => handleInputChange('certificateType', type.value)}
-              >
-                <Text style={[
-                  styles.typeOptionText,
-                  formData.certificateType === type.value && styles.typeOptionTextSelected
-                ]}>
-                  {type.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <TouchableOpacity style={styles.submitButton} onPress={() => setStep(2)}>
-            <Text style={styles.submitButtonText}>Next</Text>
-          </TouchableOpacity>
-        </View>
-        )}
-
-        {/* Step 2: Applicant & Subject Information */}
-        {step === 2 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Applicant Information</Text>
-          
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Full Name *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.applicantName}
-              onChangeText={(value) => handleInputChange('applicantName', value)}
-              placeholder="Enter your full name"
-              placeholderTextColor="#999999"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>NIC Number *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.applicantNIC}
-              onChangeText={(value) => handleInputChange('applicantNIC', value)}
-              placeholder="Enter your NIC number"
-              placeholderTextColor="#999999"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Relationship to Certificate Subject *</Text>
-            <View style={styles.relationshipContainer}>
-              {relationships.map((relation, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={[
-                    styles.relationshipOption,
-                    formData.relationshipToSubject === relation && styles.relationshipOptionSelected
-                  ]}
-                  onPress={() => handleInputChange('relationshipToSubject', relation)}
-                >
-                  <Text style={[
-                    styles.relationshipText,
-                    formData.relationshipToSubject === relation && styles.relationshipTextSelected
-                  ]}>
-                    {relation}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-          <TouchableOpacity style={styles.submitButton} onPress={() => setStep(3)}>
-            <Text style={styles.submitButtonText}>Next</Text>
-          </TouchableOpacity>
-        </View>
-        )}
-
-        {/* Step 3: Delivery & Contact */}
-        {step === 3 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Certificate Subject Information</Text>
-          
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Subject Full Name *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.subjectName}
-              onChangeText={(value) => handleInputChange('subjectName', value)}
-              placeholder="Enter subject's full name"
-              placeholderTextColor="#999999"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Subject NIC Number *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.subjectNIC}
-              onChangeText={(value) => handleInputChange('subjectNIC', value)}
-              placeholder="Enter subject's NIC number"
-              placeholderTextColor="#999999"
-            />
-          </View>
-
-          {formData.certificateType === 'birth' && (
+          {currentStep === 'category' && (
             <>
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Date of Birth</Text>
-                <TextInput
-                  style={styles.input}
-                  value={formData.birthDate}
-                  onChangeText={(value) => handleInputChange('birthDate', value)}
-                  placeholder="DD/MM/YYYY"
-                  placeholderTextColor="#999999"
-                />
+              <Text style={styles.sectionTitle}>Certificates</Text>
+              <Text style={styles.subTitle}>Select Category</Text>
+              <TouchableOpacity style={styles.dropdown}>
+                <Text style={styles.dropdownText}>
+                  {selectedCategory || 'Select a category'}
+                </Text>
+                <Feather name="chevron-down" size={20} color="#000000" />
+              </TouchableOpacity>
+            </>
+          )}
+
+          {currentStep === 'copies' && (
+            <>
+              <Text style={styles.sectionTitle}>Certificates</Text>
+              <Text style={styles.subTitle}>Select Category</Text>
+              <TouchableOpacity style={styles.dropdown}>
+                <Text style={styles.dropdownText}>{selectedCategory}</Text>
+                <Feather name="chevron-down" size={20} color="#000000" />
+              </TouchableOpacity>
+              
+              <Text style={styles.subTitle}>Number of Copies</Text>
+              <TextInput
+                style={styles.input}
+                value={numberOfCopies}
+                onChangeText={setNumberOfCopies}
+                placeholder="Enter"
+                placeholderTextColor="#999999"
+                keyboardType="numeric"
+              />
+            </>
+          )}
+
+          {currentStep === 'review' && (
+            <>
+              <Text style={styles.sectionTitle}>Review Order & Pay</Text>
+              
+              <Text style={styles.orderSummaryTitle}>Order Summary</Text>
+              <View style={styles.orderSummaryCard}>
+                <View style={styles.summaryRow}>
+                  <Text style={styles.summaryLabel}>Document Type</Text>
+                  <Text style={styles.summaryValue}>{selectedCategory}</Text>
+                </View>
+                <View style={styles.summaryRow}>
+                  <Text style={styles.summaryLabel}>Number of Copies</Text>
+                  <Text style={styles.summaryValue}>{numberOfCopies}</Text>
+                </View>
               </View>
 
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Place of Birth</Text>
-                <TextInput
-                  style={styles.input}
-                  value={formData.birthPlace}
-                  onChangeText={(value) => handleInputChange('birthPlace', value)}
-                  placeholder="Enter place of birth"
-                  placeholderTextColor="#999999"
-                />
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Father's Name</Text>
-                <TextInput
-                  style={styles.input}
-                  value={formData.fatherName}
-                  onChangeText={(value) => handleInputChange('fatherName', value)}
-                  placeholder="Enter father's full name"
-                  placeholderTextColor="#999999"
-                />
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Mother's Name</Text>
-                <TextInput
-                  style={styles.input}
-                  value={formData.motherName}
-                  onChangeText={(value) => handleInputChange('motherName', value)}
-                  placeholder="Enter mother's full name"
-                  placeholderTextColor="#999999"
-                />
+              <Text style={styles.paymentDetailsTitle}>Payment Details</Text>
+              <View style={styles.totalFeeContainer}>
+                <Text style={styles.totalFeeLabel}>Total Fee</Text>
+                <Text style={styles.totalFeeValue}>Rs. 1,200</Text>
               </View>
             </>
           )}
-        </View>
-        )}
 
-        {/* Delivery Options */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Delivery Options</Text>
-          
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Number of Copies</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.copies}
-              onChangeText={(value) => handleInputChange('copies', value)}
-              placeholder="1"
-              placeholderTextColor="#999999"
-              keyboardType="numeric"
-            />
-          </View>
+          {currentStep === 'payment' && (
+            <View style={styles.successContainer}>
+              <View style={styles.successIcon}>
+                <Feather name="check" size={32} color="#000000" />
+              </View>
+              <Text style={styles.successTitle}>Your Order Has Been Placed Successfully!</Text>
+              <Text style={styles.successSubtitle}>You will receive an email confirmation shortly.</Text>
 
-          <View style={styles.deliveryContainer}>
-            <TouchableOpacity
-              style={[
-                styles.deliveryOption,
-                formData.deliveryMethod === 'pickup' && styles.deliveryOptionSelected
-              ]}
-              onPress={() => handleInputChange('deliveryMethod', 'pickup')}
-            >
-              <Text style={[
-                styles.deliveryText,
-                formData.deliveryMethod === 'pickup' && styles.deliveryTextSelected
-              ]}>
-                Pickup from Office (Free)
-              </Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity
-              style={[
-                styles.deliveryOption,
-                formData.deliveryMethod === 'courier' && styles.deliveryOptionSelected
-              ]}
-              onPress={() => handleInputChange('deliveryMethod', 'courier')}
-            >
-              <Text style={[
-                styles.deliveryText,
-                formData.deliveryMethod === 'courier' && styles.deliveryTextSelected
-              ]}>
-                Courier Delivery (+LKR 500)
-              </Text>
-            </TouchableOpacity>
-          </View>
+              <Text style={styles.orderDetailsTitle}>Order Details</Text>
+              
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Order Number</Text>
+                <Text style={styles.detailValue}>#20240725-12345</Text>
+              </View>
 
-          {formData.deliveryMethod === 'courier' && (
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Delivery Address</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                value={formData.address}
-                onChangeText={(value) => handleInputChange('address', value)}
-                placeholder="Enter complete delivery address"
-                placeholderTextColor="#999999"
-                multiline
-                numberOfLines={3}
-              />
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Document Type</Text>
+                <Text style={styles.detailValue}>{selectedCategory}</Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Number of Copies</Text>
+                <Text style={styles.detailValue}>{numberOfCopies}</Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Estimated Delivery/Collection Timeframe</Text>
+                <Text style={styles.detailValue}>5-7 business days</Text>
+              </View>
+
+              <TouchableOpacity style={styles.orderStatusButton}>
+                <Text style={styles.orderStatusButtonText}>View Order Status</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.supportButton}>
+                <Text style={styles.supportButtonText}>Contact Support</Text>
+              </TouchableOpacity>
             </View>
           )}
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Phone Number</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.phoneNumber}
-              onChangeText={(value) => handleInputChange('phoneNumber', value)}
-              placeholder="Enter phone number"
-              placeholderTextColor="#999999"
-              keyboardType="phone-pad"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email Address</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.email}
-              onChangeText={(value) => handleInputChange('email', value)}
-              placeholder="Enter email address"
-              placeholderTextColor="#999999"
-              keyboardType="email-address"
-              autoCapitalize="none"
-            />
-          </View>
         </View>
 
-        {/* Fee Summary */}
-        <View style={styles.feeSection}>
-          <Text style={styles.feeTitle}>Fee Summary</Text>
-          <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>Certificate Fee ({formData.copies || 1} copies):</Text>
-            <Text style={styles.feeValue}>LKR {((parseInt(formData.copies, 10) || 1) * 100).toLocaleString()}</Text>
-          </View>
-          {formData.deliveryMethod === 'courier' && (
-            <View style={styles.feeRow}>
-              <Text style={styles.feeLabel}>Courier Delivery:</Text>
-              <Text style={styles.feeValue}>LKR 500</Text>
-            </View>
-          )}
-          <View style={styles.feeTotalRow}>
-            <Text style={styles.feeTotalLabel}>Total Amount:</Text>
-            <Text style={styles.feeTotalValue}>LKR {getCertificateFee().toLocaleString()}</Text>
-          </View>
-        </View>
-
-        {/* Submit Button */}
-        {step === 3 && (
-          <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-            <Text style={styles.submitButtonText}>Submit Application</Text>
+        {/* Continue Button */}
+        {currentStep !== 'payment' && (
+          <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
+            <Text style={styles.continueButtonText}>
+              {currentStep === 'review' ? 'Pay now' : 'Next'}
+            </Text>
           </TouchableOpacity>
         )}
       </ScrollView>
@@ -374,42 +168,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
   },
   content: {
-    paddingTop: 60,
     paddingBottom: 24,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
-  },
-  backButton: {
-    width: 32,
-    height: 32,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  backButtonText: {
-    fontSize: 24,
-    color: '#000000',
-    fontWeight: 'bold',
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#000000',
-  },
-  placeholder: {
-    width: 32,
   },
   section: {
     backgroundColor: '#FFFFFF',
     margin: 16,
-    marginBottom: 0,
     borderRadius: 12,
     padding: 16,
     shadowColor: '#000',
@@ -422,40 +185,29 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#000000',
-    marginBottom: 16,
+    marginBottom: 20,
   },
-  typeContainer: {
-    gap: 8,
+  subTitle: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#000000',
+    marginBottom: 12,
   },
-  typeOption: {
+  dropdown: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     borderWidth: 1,
     borderColor: '#E5E5E5',
     borderRadius: 8,
-    paddingVertical: 12,
     paddingHorizontal: 16,
+    paddingVertical: 14,
     backgroundColor: '#F8F8F8',
+    marginBottom: 20,
   },
-  typeOptionSelected: {
-    backgroundColor: '#000000',
-    borderColor: '#000000',
-  },
-  typeOptionText: {
+  dropdownText: {
     fontSize: 16,
     color: '#000000',
-    textAlign: 'center',
-  },
-  typeOptionTextSelected: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-  },
-  inputContainer: {
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#000000',
-    marginBottom: 8,
   },
   input: {
     borderWidth: 1,
@@ -466,116 +218,144 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#000000',
     backgroundColor: '#F8F8F8',
+    marginBottom: 20,
   },
-  textArea: {
-    height: 80,
-    textAlignVertical: 'top',
-  },
-  relationshipContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  relationshipOption: {
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    borderRadius: 16,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    backgroundColor: '#F8F8F8',
-  },
-  relationshipOptionSelected: {
-    backgroundColor: '#000000',
-    borderColor: '#000000',
-  },
-  relationshipText: {
-    fontSize: 14,
-    color: '#000000',
-  },
-  relationshipTextSelected: {
-    color: '#FFFFFF',
-  },
-  deliveryContainer: {
-    gap: 12,
-  },
-  deliveryOption: {
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    backgroundColor: '#F8F8F8',
-  },
-  deliveryOptionSelected: {
-    backgroundColor: '#000000',
-    borderColor: '#000000',
-  },
-  deliveryText: {
-    fontSize: 16,
-    color: '#000000',
-    textAlign: 'center',
-  },
-  deliveryTextSelected: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-  },
-  feeSection: {
-    backgroundColor: '#FFFFFF',
-    margin: 16,
-    borderRadius: 12,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  feeTitle: {
+  orderSummaryTitle: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#000000',
-    marginBottom: 12,
+    marginBottom: 16,
   },
-  feeRow: {
+  orderSummaryCard: {
+    backgroundColor: '#F8F8F8',
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 24,
+  },
+  summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 8,
   },
-  feeLabel: {
+  summaryLabel: {
     fontSize: 14,
     color: '#666666',
   },
-  feeValue: {
+  summaryValue: {
     fontSize: 14,
     color: '#000000',
     fontWeight: '500',
   },
-  feeTotalRow: {
+  paymentDetailsTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#000000',
+    marginBottom: 16,
+  },
+  totalFeeContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  totalFeeLabel: {
+    fontSize: 16,
+    color: '#666666',
+    marginBottom: 8,
+  },
+  totalFeeValue: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#000000',
+  },
+  successContainer: {
+    alignItems: 'center',
+  },
+  successIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 3,
+    borderColor: '#000000',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  successTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#000000',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  successSubtitle: {
+    fontSize: 14,
+    color: '#666666',
+    textAlign: 'center',
+    marginBottom: 32,
+  },
+  orderDetailsTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#000000',
+    marginBottom: 16,
+    alignSelf: 'flex-start',
+  },
+  detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 8,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: '#E5E5E5',
+    width: '100%',
+    marginBottom: 12,
   },
-  feeTotalLabel: {
-    fontSize: 16,
-    fontWeight: 'bold',
+  detailLabel: {
+    fontSize: 14,
+    color: '#666666',
+    flex: 1,
+  },
+  detailValue: {
+    fontSize: 14,
     color: '#000000',
+    fontWeight: '500',
+    flex: 1,
+    textAlign: 'right',
   },
-  feeTotalValue: {
-    fontSize: 16,
+  orderStatusButton: {
+    backgroundColor: '#000000',
+    borderRadius: 8,
+    paddingVertical: 16,
+    paddingHorizontal: 32,
+    marginTop: 24,
+    marginBottom: 12,
+    width: '100%',
+  },
+  orderStatusButtonText: {
+    color: '#FFFFFF',
     fontWeight: 'bold',
-    color: '#000000',
+    fontSize: 16,
+    textAlign: 'center',
   },
-  submitButton: {
+  supportButton: {
+    backgroundColor: '#F5F5F5',
+    borderRadius: 8,
+    paddingVertical: 16,
+    paddingHorizontal: 32,
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
+    width: '100%',
+  },
+  supportButtonText: {
+    color: '#666666',
+    fontWeight: '500',
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  continueButton: {
     backgroundColor: '#000000',
     borderRadius: 8,
     paddingVertical: 16,
     alignItems: 'center',
     marginHorizontal: 16,
   },
-  submitButtonText: {
+  continueButtonText: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#FFFFFF',

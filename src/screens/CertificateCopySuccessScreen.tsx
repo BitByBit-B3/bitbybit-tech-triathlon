@@ -8,7 +8,7 @@ const CertificateCopySuccessScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Header title="Certificate Copy" />
+        <Header title="Certificate Copy" showProfile={true} />
 
         <View style={styles.successSection}>
           <View style={styles.successIcon}><Text style={styles.checkmark}>✓</Text></View>

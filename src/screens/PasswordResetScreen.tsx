@@ -17,7 +17,7 @@ const PasswordResetScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Header title="Reset Password" />
+        <Header title="Reset Password" showProfile={true} />
 
         <View style={styles.form}>
           <Text style={styles.label}>Email Address</Text>

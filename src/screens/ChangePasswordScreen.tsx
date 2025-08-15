@@ -5,22 +5,24 @@ import Header from '../components/Header';
 
 const ChangePasswordScreen = () => {
   const navigation = useNavigation();
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
 
   const handleChangePassword = () => {
-    if (!currentPassword || !newPassword || !confirmPassword) {
+    if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
 
-    if (newPassword !== confirmPassword) {
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
       Alert.alert('Error', 'New passwords do not match');
       return;
     }
 
-    if (newPassword.length < 8) {
+    if (passwordData.newPassword.length < 8) {
       Alert.alert('Error', 'Password must be at least 8 characters long');
       return;
     }
@@ -35,7 +37,7 @@ const ChangePasswordScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Header title="Change Password" />
+        <Header title="Change Password" showProfile={true} />
 
         {/* Form */}
         <View style={styles.formContainer}>
@@ -43,8 +45,8 @@ const ChangePasswordScreen = () => {
             <Text style={styles.label}>Current Password</Text>
             <TextInput
               style={styles.input}
-              value={currentPassword}
-              onChangeText={setCurrentPassword}
+              value={passwordData.currentPassword}
+              onChangeText={(text) => setPasswordData(prev => ({...prev, currentPassword: text}))}
               placeholder="Current Password"
               placeholderTextColor="#999999"
               secureTextEntry
@@ -55,8 +57,8 @@ const ChangePasswordScreen = () => {
             <Text style={styles.label}>New Password</Text>
             <TextInput
               style={styles.input}
-              value={newPassword}
-              onChangeText={setNewPassword}
+              value={passwordData.newPassword}
+              onChangeText={(text) => setPasswordData(prev => ({...prev, newPassword: text}))}
               placeholder="New Password"
               placeholderTextColor="#999999"
               secureTextEntry
@@ -67,8 +69,8 @@ const ChangePasswordScreen = () => {
             <Text style={styles.label}>Confirm New Password</Text>
             <TextInput
               style={styles.input}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
+              value={passwordData.confirmPassword}
+              onChangeText={(text) => setPasswordData(prev => ({...prev, confirmPassword: text}))}
               placeholder="Confirm New Password"
               placeholderTextColor="#999999"
               secureTextEntry

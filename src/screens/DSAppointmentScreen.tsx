@@ -10,211 +10,182 @@ import {
   Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { RootStackScreenProps } from '../types/navigation';
+import Feather from 'react-native-vector-icons/Feather';
+import Header from '../components/Header';
 
 const DSAppointmentScreen = () => {
-  const navigation = useNavigation();
-  const [formData, setFormData] = useState({
-    nic: '',
-    fullName: '',
-    phoneNumber: '',
-    location: '',
-    serviceType: '',
-    preferredDate: '',
-    preferredTime: '',
-    additionalNotes: '',
-  });
+  const navigation = useNavigation<RootStackScreenProps<'DSAppointment'>['navigation']>();
+  const [selectedLocation, setSelectedLocation] = useState('');
+  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedTime, setSelectedTime] = useState('');
+  const [currentStep, setCurrentStep] = useState<'location' | 'date' | 'time' | 'message'>('location');
+  const [message, setMessage] = useState('');
 
-  const serviceTypes = [
-    'Birth Certificate',
-    'Marriage Certificate',
-    'Death Certificate',
-    'Character Certificate',
-    'Income Certificate',
-    'Domicile Certificate',
-    'Other',
-  ];
+  const generateCalendar = () => {
+    const currentDate = new Date();
+    const currentMonth = currentDate.getMonth();
+    const currentYear = currentDate.getFullYear();
+    
+    const firstDay = new Date(currentYear, currentMonth, 1);
+    const lastDay = new Date(currentYear, currentMonth + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDayOfWeek = firstDay.getDay();
 
-  const timeSlots = [
-    '9:00 AM - 10:00 AM',
-    '10:00 AM - 11:00 AM',
-    '11:00 AM - 12:00 PM',
-    '2:00 PM - 3:00 PM',
-    '3:00 PM - 4:00 PM',
-    '4:00 PM - 5:00 PM',
-  ];
+    const calendar = [];
+    const weekDays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
-  const locations = [
-    'Colombo DS',
-    'Gampaha DS',
-    'Kandy DS',
-    'Galle DS',
-    'Kurunegala DS',
-  ];
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData({ ...formData, [field]: value });
-  };
-
-  const handleSubmit = () => {
-    // Basic validation
-    if (!formData.nic || !formData.fullName || !formData.phoneNumber || 
-        !formData.location || !formData.serviceType || !formData.preferredDate || !formData.preferredTime) {
-      Alert.alert('Error', 'Please fill in all required fields');
-      return;
+    // Add empty cells for days before the first day of the month
+    for (let i = 0; i < startingDayOfWeek; i++) {
+      calendar.push(null);
     }
 
-    // @ts-ignore
-    navigation.navigate('DSAppointmentSuccess');
+    // Add days of the month
+    for (let day = 1; day <= daysInMonth; day++) {
+      calendar.push(day);
+    }
+
+    return { calendar, weekDays, monthName: 'September 2024' };
   };
+
+  const timeSlots = [
+    '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', 
+    '11:00 AM', '11:30 AM', '1:00 PM', '1:30 PM',
+    '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM'
+  ];
+
+  const handleContinue = () => {
+    if (currentStep === 'location') {
+      if (!selectedLocation) {
+        Alert.alert('Error', 'Please select a location');
+        return;
+      }
+      setCurrentStep('date');
+    } else if (currentStep === 'date') {
+      if (!selectedDate) {
+        Alert.alert('Error', 'Please select a date');
+        return;
+      }
+      setCurrentStep('time');
+    } else if (currentStep === 'time') {
+      if (!selectedTime) {
+        Alert.alert('Error', 'Please select a time');
+        return;
+      }
+      setCurrentStep('message');
+    } else {
+      navigation.navigate('DSAppointmentSuccess');
+    }
+  };
+
+  const { calendar, weekDays, monthName } = generateCalendar();
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity 
-            style={styles.backButton} 
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.backButtonText}>‹</Text>
-          </TouchableOpacity>
-          <Text style={styles.title}>DS Appointment</Text>
-          <View style={styles.placeholder} />
-        </View>
+        <Header title="DS APPOINTMENT" showNotification={false} showProfile={true} />
 
-        {/* Form */}
-        <View style={styles.form}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Location (DS Office) *</Text>
-            <View style={styles.pickerContainer}>
-              {locations.map((loc, index) => (
+        {currentStep === 'location' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Select Location</Text>
+            <TouchableOpacity style={styles.locationInput}>
+              <Text style={styles.locationInputText}>
+                {selectedLocation || 'Location'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {currentStep === 'date' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Select Date</Text>
+            
+            <View style={styles.calendarHeader}>
+              <TouchableOpacity>
+                <Feather name="chevron-left" size={20} color="#000000" />
+              </TouchableOpacity>
+              <Text style={styles.monthText}>{monthName}</Text>
+              <TouchableOpacity>
+                <Feather name="chevron-right" size={20} color="#000000" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.weekDaysContainer}>
+              {weekDays.map((day, index) => (
+                <Text key={index} style={styles.weekDayText}>{day}</Text>
+              ))}
+            </View>
+
+            <View style={styles.calendarGrid}>
+              {calendar.map((day, index) => (
                 <TouchableOpacity
                   key={index}
                   style={[
-                    styles.pickerOption,
-                    formData.location === loc && styles.pickerOptionSelected
+                    styles.calendarDay,
+                    day === 19 && styles.selectedDay,
+                    !day && styles.emptyDay
                   ]}
-                  onPress={() => handleInputChange('location', loc)}
+                  onPress={() => day && setSelectedDate(day.toString())}
+                  disabled={!day}
                 >
-                  <Text style={[
-                    styles.pickerOptionText,
-                    formData.location === loc && styles.pickerOptionTextSelected
-                  ]}>
-                    {loc}
-                  </Text>
+                  {day && (
+                    <Text style={[
+                      styles.calendarDayText,
+                      day === 19 && styles.selectedDayText
+                    ]}>
+                      {day}
+                    </Text>
+                  )}
                 </TouchableOpacity>
               ))}
             </View>
           </View>
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>NIC Number *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.nic}
-              onChangeText={(value) => handleInputChange('nic', value)}
-              placeholder="Enter your NIC number"
-              placeholderTextColor="#999999"
-              autoCapitalize="none"
-            />
-          </View>
+        )}
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Full Name *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.fullName}
-              onChangeText={(value) => handleInputChange('fullName', value)}
-              placeholder="Enter your full name"
-              placeholderTextColor="#999999"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Phone Number *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.phoneNumber}
-              onChangeText={(value) => handleInputChange('phoneNumber', value)}
-              placeholder="Enter your phone number"
-              placeholderTextColor="#999999"
-              keyboardType="phone-pad"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Service Type *</Text>
-            <View style={styles.pickerContainer}>
-              {serviceTypes.map((service, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={[
-                    styles.pickerOption,
-                    formData.serviceType === service && styles.pickerOptionSelected
-                  ]}
-                  onPress={() => handleInputChange('serviceType', service)}
-                >
-                  <Text style={[
-                    styles.pickerOptionText,
-                    formData.serviceType === service && styles.pickerOptionTextSelected
-                  ]}>
-                    {service}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Preferred Date *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.preferredDate}
-              onChangeText={(value) => handleInputChange('preferredDate', value)}
-              placeholder="DD/MM/YYYY"
-              placeholderTextColor="#999999"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Preferred Time *</Text>
-            <View style={styles.timeSlotContainer}>
-              {timeSlots.map((slot, index) => (
+        {currentStep === 'time' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Select Time</Text>
+            
+            <View style={styles.timeGrid}>
+              {timeSlots.map((time, index) => (
                 <TouchableOpacity
                   key={index}
                   style={[
                     styles.timeSlot,
-                    formData.preferredTime === slot && styles.timeSlotSelected
+                    selectedTime === time && styles.selectedTimeSlot
                   ]}
-                  onPress={() => handleInputChange('preferredTime', slot)}
+                  onPress={() => setSelectedTime(time)}
                 >
                   <Text style={[
                     styles.timeSlotText,
-                    formData.preferredTime === slot && styles.timeSlotTextSelected
+                    selectedTime === time && styles.selectedTimeSlotText
                   ]}>
-                    {slot}
+                    {time}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
           </View>
+        )}
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Additional Notes</Text>
+        {currentStep === 'message' && (
+          <View style={styles.section}>
             <TextInput
-              style={[styles.input, styles.textArea]}
-              value={formData.additionalNotes}
-              onChangeText={(value) => handleInputChange('additionalNotes', value)}
-              placeholder="Any additional information or requirements"
+              style={styles.messageInput}
+              value={message}
+              onChangeText={setMessage}
+              placeholder="Your Message"
               placeholderTextColor="#999999"
               multiline
-              numberOfLines={4}
             />
           </View>
-        </View>
+        )}
 
-        {/* Submit Button */}
-        <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-          <Text style={styles.submitButtonText}>Schedule Appointment</Text>
+        {/* Continue Button */}
+        <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
+          <Text style={styles.continueButtonText}>
+            {currentStep === 'message' ? 'Book' : 'Continue'}
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
@@ -227,101 +198,99 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
   },
   content: {
-    paddingTop: 60,
     paddingBottom: 24,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
+  section: {
     backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
+    margin: 16,
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  backButton: {
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#000000',
+    marginBottom: 16,
+  },
+  locationInput: {
+    backgroundColor: '#E5E5E5',
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  locationInputText: {
+    fontSize: 16,
+    color: '#666666',
+  },
+  calendarHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  monthText: {
+    fontSize: 18,
+    fontWeight: '500',
+    color: '#000000',
+  },
+  weekDaysContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 16,
+  },
+  weekDayText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#666666',
+    width: 32,
+    textAlign: 'center',
+  },
+  calendarGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-around',
+  },
+  calendarDay: {
     width: 32,
     height: 32,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  backButtonText: {
-    fontSize: 24,
-    color: '#000000',
-    fontWeight: 'bold',
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#000000',
-  },
-  placeholder: {
-    width: 32,
-  },
-  form: {
-    padding: 16,
-  },
-  inputContainer: {
-    marginBottom: 20,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#000000',
     marginBottom: 8,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: '#000000',
-    backgroundColor: '#FFFFFF',
+  selectedDay: {
+    backgroundColor: '#FF6B35',
+    borderRadius: 16,
   },
-  textArea: {
-    height: 100,
-    textAlignVertical: 'top',
+  emptyDay: {
+    opacity: 0,
   },
-  pickerContainer: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-  },
-  pickerOption: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-  },
-  pickerOptionSelected: {
-    backgroundColor: '#000000',
-  },
-  pickerOptionText: {
+  calendarDayText: {
     fontSize: 16,
     color: '#000000',
   },
-  pickerOptionTextSelected: {
+  selectedDayText: {
     color: '#FFFFFF',
+    fontWeight: 'bold',
   },
-  timeSlotContainer: {
+  timeGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 12,
   },
   timeSlot: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 8,
+    backgroundColor: '#F5F5F5',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderWidth: 1,
     borderColor: '#E5E5E5',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 8,
   },
-  timeSlotSelected: {
+  selectedTimeSlot: {
     backgroundColor: '#000000',
     borderColor: '#000000',
   },
@@ -329,17 +298,29 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#000000',
   },
-  timeSlotTextSelected: {
+  selectedTimeSlotText: {
     color: '#FFFFFF',
   },
-  submitButton: {
+  messageInput: {
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 16,
+    color: '#000000',
+    backgroundColor: '#F8F8F8',
+    height: 100,
+    textAlignVertical: 'top',
+  },
+  continueButton: {
     backgroundColor: '#000000',
     borderRadius: 8,
     paddingVertical: 16,
     alignItems: 'center',
     marginHorizontal: 16,
   },
-  submitButtonText: {
+  continueButtonText: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#FFFFFF',

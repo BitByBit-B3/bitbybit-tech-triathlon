@@ -10,14 +10,25 @@ import {
   Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { RootStackScreenProps } from '../types/navigation';
+import authService from '../services/authService';
+import { 
+  commonStyles, 
+  buttonStyles, 
+  formStyles, 
+  colors, 
+  spacing, 
+  typography,
+  borderRadius 
+} from '../styles';
 
 const AuthScreen = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<RootStackScreenProps<'Auth'>['navigation']>();
   const [activeTab, setActiveTab] = useState<'signin' | 'signup'>('signin');
   
   // Sign In form data
   const [signinData, setSigninData] = useState({
-    nic: '',
+    email: '',
     password: '',
   });
   
@@ -26,7 +37,6 @@ const AuthScreen = () => {
     fullName: '',
     nic: '',
     email: '',
-    phone: '',
     password: '',
     confirmPassword: '',
   });
@@ -39,158 +49,170 @@ const AuthScreen = () => {
     setSignupData({ ...signupData, [field]: value });
   };
 
-  const handleSignIn = () => {
-    if (!signinData.nic || !signinData.password) {
+  const handleSignIn = async () => {
+    if (!signinData.email || !signinData.password) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
-    navigation.navigate('Main' as never);
+
+    try {
+      const result = await authService.signInWithEmail(signinData.email, signinData.password);
+      
+      if (result.success) {
+        navigation.navigate('Main' as never);
+      } else {
+        Alert.alert('Error', result.error || 'Failed to sign in');
+      }
+    } catch (error) {
+      Alert.alert('Error', 'An unexpected error occurred');
+    }
   };
 
-  const handleSignUp = () => {
-    if (!signupData.fullName || !signupData.nic || !signupData.email || 
-        !signupData.phone || !signupData.password || !signupData.confirmPassword) {
+  const handleSignUp = async () => {
+    if (!signupData.fullName || !signupData.nic || !signupData.email || !signupData.password || !signupData.confirmPassword) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
+
     if (signupData.password !== signupData.confirmPassword) {
       Alert.alert('Error', 'Passwords do not match');
       return;
     }
-    // @ts-ignore
-    navigation.navigate('SignupDocuments');
+
+    try {
+      const result = await authService.signUpWithEmail(
+        signupData.email,
+        signupData.password,
+        signupData.fullName,
+        signupData.nic
+      );
+      
+      if (result.success) {
+        navigation.navigate('Main' as never);
+      } else {
+        Alert.alert('Error', result.error || 'Failed to create account');
+      }
+    } catch (error) {
+      Alert.alert('Error', 'An unexpected error occurred');
+    }
   };
 
+
   const renderSignIn = () => (
-    <View style={styles.formContainer}>
+    <View style={formStyles.container}>
       <View style={styles.welcomeSection}>
-        <Text style={styles.title}>Welcome Back</Text>
+        <Text style={typography.h2}>Welcome Back</Text>
         <Text style={styles.subtitle}>Sign in to access government services</Text>
       </View>
 
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>NIC Number</Text>
+      <View style={formStyles.inputContainer}>
+        <Text style={formStyles.label}>Email</Text>
         <TextInput
-          style={styles.input}
-          value={signinData.nic}
-          onChangeText={(value) => handleSigninInputChange('nic', value)}
-          placeholder="Enter your NIC number"
-          placeholderTextColor="#666666"
+          style={formStyles.input}
+          value={signinData.email}
+          onChangeText={(text) => handleSigninInputChange('email', text)}
+          placeholder="Enter your email address"
+          placeholderTextColor={colors.textSecondary}
           autoCapitalize="none"
+          keyboardType="email-address"
         />
       </View>
 
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>Password</Text>
+      <View style={formStyles.inputContainer}>
+        <Text style={formStyles.label}>Password</Text>
         <TextInput
-          style={styles.input}
+          style={formStyles.input}
           value={signinData.password}
-          onChangeText={(value) => handleSigninInputChange('password', value)}
+          onChangeText={(text) => handleSigninInputChange('password', text)}
           placeholder="Enter your password"
-          placeholderTextColor="#666666"
+          placeholderTextColor={colors.textSecondary}
           secureTextEntry
         />
       </View>
 
-      <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate('PasswordReset' as never)}>
-        <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.primaryButton} onPress={handleSignIn}>
-        <Text style={styles.primaryButtonText}>Sign In</Text>
+      <TouchableOpacity style={buttonStyles.primary} onPress={handleSignIn}>
+        <Text style={buttonStyles.primaryText}>Sign In</Text>
       </TouchableOpacity>
     </View>
   );
 
   const renderSignUp = () => (
-    <View style={styles.formContainer}>
+    <View style={formStyles.container}>
       <View style={styles.welcomeSection}>
-        <Text style={styles.title}>Create Account</Text>
-        <Text style={styles.subtitle}>Join us to access government services</Text>
+        <Text style={typography.h2}>Create Account</Text>
+        <Text style={styles.subtitle}>Sign up to access government services</Text>
       </View>
 
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>Full Name</Text>
+      <View style={formStyles.inputContainer}>
+        <Text style={formStyles.label}>Full Name</Text>
         <TextInput
-          style={styles.input}
+          style={formStyles.input}
           value={signupData.fullName}
-          onChangeText={(value) => handleSignupInputChange('fullName', value)}
+          onChangeText={(text) => handleSignupInputChange('fullName', text)}
           placeholder="Enter your full name"
-          placeholderTextColor="#666666"
+          placeholderTextColor={colors.textSecondary}
+          autoCapitalize="words"
         />
       </View>
 
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>NIC Number</Text>
+      <View style={formStyles.inputContainer}>
+        <Text style={formStyles.label}>NIC Number</Text>
         <TextInput
-          style={styles.input}
+          style={formStyles.input}
           value={signupData.nic}
-          onChangeText={(value) => handleSignupInputChange('nic', value)}
+          onChangeText={(text) => handleSignupInputChange('nic', text)}
           placeholder="Enter your NIC number"
-          placeholderTextColor="#666666"
+          placeholderTextColor={colors.textSecondary}
           autoCapitalize="none"
         />
       </View>
 
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>Email Address</Text>
+      <View style={formStyles.inputContainer}>
+        <Text style={formStyles.label}>Email</Text>
         <TextInput
-          style={styles.input}
+          style={formStyles.input}
           value={signupData.email}
-          onChangeText={(value) => handleSignupInputChange('email', value)}
+          onChangeText={(text) => handleSignupInputChange('email', text)}
           placeholder="Enter your email address"
-          placeholderTextColor="#666666"
-          keyboardType="email-address"
+          placeholderTextColor={colors.textSecondary}
           autoCapitalize="none"
+          keyboardType="email-address"
         />
       </View>
 
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>Phone Number</Text>
+      <View style={formStyles.inputContainer}>
+        <Text style={formStyles.label}>Password</Text>
         <TextInput
-          style={styles.input}
-          value={signupData.phone}
-          onChangeText={(value) => handleSignupInputChange('phone', value)}
-          placeholder="Enter your phone number"
-          placeholderTextColor="#666666"
-          keyboardType="phone-pad"
-        />
-      </View>
-
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>Password</Text>
-        <TextInput
-          style={styles.input}
+          style={formStyles.input}
           value={signupData.password}
-          onChangeText={(value) => handleSignupInputChange('password', value)}
-          placeholder="Enter your password"
-          placeholderTextColor="#666666"
+          onChangeText={(text) => handleSignupInputChange('password', text)}
+          placeholder="Create a password"
+          placeholderTextColor={colors.textSecondary}
           secureTextEntry
         />
       </View>
 
-      <View style={styles.inputContainer}>
-        <Text style={styles.label}>Confirm Password</Text>
+      <View style={formStyles.inputContainer}>
+        <Text style={formStyles.label}>Confirm Password</Text>
         <TextInput
-          style={styles.input}
+          style={formStyles.input}
           value={signupData.confirmPassword}
-          onChangeText={(value) => handleSignupInputChange('confirmPassword', value)}
+          onChangeText={(text) => handleSignupInputChange('confirmPassword', text)}
           placeholder="Confirm your password"
-          placeholderTextColor="#666666"
+          placeholderTextColor={colors.textSecondary}
           secureTextEntry
         />
       </View>
 
-      <TouchableOpacity style={styles.primaryButton} onPress={handleSignUp}>
-        <Text style={styles.primaryButtonText}>Create Account</Text>
+      <TouchableOpacity style={buttonStyles.primary} onPress={handleSignUp}>
+        <Text style={buttonStyles.primaryText}>Sign Up</Text>
       </TouchableOpacity>
     </View>
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Tab Toggle */}
+    <SafeAreaView style={commonStyles.container}>
+      <ScrollView contentContainerStyle={[commonStyles.scrollContent, { paddingTop: 60, paddingBottom: spacing.xxxl, paddingHorizontal: spacing.xl }]}>
         <View style={styles.tabContainer}>
           <TouchableOpacity
             style={[
@@ -227,7 +249,6 @@ const AuthScreen = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Form Content */}
         {activeTab === 'signin' ? renderSignIn() : renderSignUp()}
       </ScrollView>
     </SafeAreaView>
@@ -235,99 +256,45 @@ const AuthScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingTop: 60,
-    paddingBottom: 20,
-  },
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: '#F5F5F5',
-    borderRadius: 8,
-    padding: 4,
-    marginBottom: 32,
+    backgroundColor: colors.backgroundLight,
+    borderRadius: borderRadius.round,
+    padding: spacing.xs,
+    marginBottom: spacing.xl,
+    marginHorizontal: spacing.lg,
   },
   tab: {
     flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 6,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: borderRadius.round,
     alignItems: 'center',
   },
   activeTab: {
-    backgroundColor: '#000000',
+    backgroundColor: colors.white,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
   },
   tabText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#666666',
+    ...typography.label,
+    color: colors.textSecondary,
   },
   activeTabText: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontWeight: '600',
-  },
-  formContainer: {
-    flex: 1,
   },
   welcomeSection: {
     alignItems: 'center',
-    marginBottom: 32,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#000000',
-    marginBottom: 8,
+    marginBottom: spacing.xxxl,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#666666',
+    ...typography.bodySmall,
+    color: colors.textSecondary,
     textAlign: 'center',
-  },
-  inputContainer: {
-    marginBottom: 20,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#000000',
-    marginBottom: 8,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: '#000000',
-    backgroundColor: '#FFFFFF',
-  },
-  forgotPassword: {
-    alignSelf: 'flex-end',
-    marginBottom: 24,
-  },
-  forgotPasswordText: {
-    fontSize: 14,
-    color: '#666666',
-    textDecorationLine: 'underline',
-  },
-  primaryButton: {
-    backgroundColor: '#000000',
-    borderRadius: 8,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  primaryButtonText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
   },
 });
 

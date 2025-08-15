@@ -10,242 +10,134 @@ import {
   Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { RootStackScreenProps } from '../types/navigation';
+import Feather from 'react-native-vector-icons/Feather';
+import Header from '../components/Header';
 
 const VehicleLicenseScreen = () => {
-  const navigation = useNavigation();
-  const [formData, setFormData] = useState({
-    vehicleNumber: '',
-    chassisNumber: '',
-    engineNumber: '',
-    ownerNIC: '',
-    ownerName: '',
-    address: '',
-    phoneNumber: '',
-    email: '',
-  });
-
-  const [documents, setDocuments] = useState({
-    currentLicense: false,
+  const navigation = useNavigation<RootStackScreenProps<'VehicleLicense'>['navigation']>();
+  const [plateNumber, setPlateNumber] = useState('');
+  const [currentStep, setCurrentStep] = useState<'input' | 'documents' | 'fee'>('input');
+  const [uploadStatus, setUploadStatus] = useState({
     insurance: false,
     emission: false,
-    inspection: false,
   });
 
-  const handleInputChange = (field: string, value: string) => {
-    setFormData({ ...formData, [field]: value });
+  const handleUploadDocument = (docType: 'insurance' | 'emission') => {
+    // Simulate document upload
+    setUploadStatus(prev => ({ ...prev, [docType]: true }));
+    Alert.alert('Success', `${docType === 'insurance' ? 'Insurance' : 'Emission Certificate'} uploaded successfully!`);
   };
 
-  const handleDocumentToggle = (document: keyof typeof documents) => {
-    setDocuments({ ...documents, [document]: !documents[document] });
-  };
-
-  const handleSubmit = () => {
-    // Basic validation
-    if (!formData.vehicleNumber || !formData.chassisNumber || !formData.ownerNIC || !formData.ownerName) {
-      Alert.alert('Error', 'Please fill in all required fields');
-      return;
+  const handleContinue = () => {
+    if (currentStep === 'input') {
+      if (!plateNumber) {
+        Alert.alert('Error', 'Please enter plate number');
+        return;
+      }
+      setCurrentStep('documents');
+    } else if (currentStep === 'documents') {
+      if (!uploadStatus.insurance || !uploadStatus.emission) {
+        Alert.alert('Error', 'Please upload all required documents');
+        return;
+      }
+      setCurrentStep('fee');
+    } else {
+      navigation.navigate('VehicleLicenseSuccess');
     }
-
-    const missingDocs = Object.entries(documents).filter(([_, uploaded]) => !uploaded);
-    if (missingDocs.length > 0) {
-      Alert.alert('Error', 'Please upload all required documents');
-      return;
-    }
-
-    // @ts-ignore
-    navigation.navigate('VehicleLicenseSuccess');
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity 
-            style={styles.backButton} 
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.backButtonText}>‹</Text>
-          </TouchableOpacity>
-          <Text style={styles.title}>Vehicle License Renewal</Text>
-          <View style={styles.placeholder} />
-        </View>
+        <Header title="VEHICLE LICENSE RENEWAL" showNotification={false} showProfile={true} />
 
-        {/* Vehicle Information */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Vehicle Information</Text>
-          
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Vehicle Number *</Text>
+        {currentStep === 'input' && (
+          <View style={styles.section}>
             <TextInput
-              style={styles.input}
-              value={formData.vehicleNumber}
-              onChangeText={(value) => handleInputChange('vehicleNumber', value)}
-              placeholder="e.g., CAR-1234"
+              style={styles.plateInput}
+              value={plateNumber}
+              onChangeText={setPlateNumber}
+              placeholder="Plate Number (ABC-1234)"
               placeholderTextColor="#999999"
               autoCapitalize="characters"
             />
           </View>
+        )}
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Chassis Number *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.chassisNumber}
-              onChangeText={(value) => handleInputChange('chassisNumber', value)}
-              placeholder="Enter chassis number"
-              placeholderTextColor="#999999"
-              autoCapitalize="characters"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Engine Number</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.engineNumber}
-              onChangeText={(value) => handleInputChange('engineNumber', value)}
-              placeholder="Enter engine number"
-              placeholderTextColor="#999999"
-              autoCapitalize="characters"
-            />
-          </View>
-        </View>
-
-        {/* Owner Information */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Owner Information</Text>
-          
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Owner NIC *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.ownerNIC}
-              onChangeText={(value) => handleInputChange('ownerNIC', value)}
-              placeholder="Enter NIC number"
-              placeholderTextColor="#999999"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Owner Name *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.ownerName}
-              onChangeText={(value) => handleInputChange('ownerName', value)}
-              placeholder="Enter full name"
-              placeholderTextColor="#999999"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Address</Text>
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              value={formData.address}
-              onChangeText={(value) => handleInputChange('address', value)}
-              placeholder="Enter complete address"
-              placeholderTextColor="#999999"
-              multiline
-              numberOfLines={3}
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Phone Number</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.phoneNumber}
-              onChangeText={(value) => handleInputChange('phoneNumber', value)}
-              placeholder="Enter phone number"
-              placeholderTextColor="#999999"
-              keyboardType="phone-pad"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email Address</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.email}
-              onChangeText={(value) => handleInputChange('email', value)}
-              placeholder="Enter email address"
-              placeholderTextColor="#999999"
-              keyboardType="email-address"
-              autoCapitalize="none"
-            />
-          </View>
-        </View>
-
-        {/* Required Documents */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Required Documents</Text>
-          
-          <View style={styles.documentContainer}>
-            <TouchableOpacity
-              style={styles.documentItem}
-              onPress={() => handleDocumentToggle('currentLicense')}
+        {currentStep === 'documents' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Required Documents</Text>
+            
+            <TouchableOpacity 
+              style={[styles.uploadButton, uploadStatus.insurance && styles.uploadButtonActive]}
+              onPress={() => handleUploadDocument('insurance')}
             >
-              <View style={[
-                styles.checkbox,
-                documents.currentLicense && styles.checkboxSelected
-              ]}>
-                {documents.currentLicense && <Text style={styles.checkmark}>✓</Text>}
-              </View>
-              <Text style={styles.documentText}>Current License Copy</Text>
+              <Text style={[styles.uploadButtonText, uploadStatus.insurance && styles.uploadButtonTextActive]}>
+                {uploadStatus.insurance ? 'Upload Insurance ✓' : 'Upload Insurance'}
+              </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.documentItem}
-              onPress={() => handleDocumentToggle('insurance')}
-            >
-              <View style={[
-                styles.checkbox,
-                documents.insurance && styles.checkboxSelected
-              ]}>
-                {documents.insurance && <Text style={styles.checkmark}>✓</Text>}
+            {uploadStatus.insurance && (
+              <View style={styles.uploadSuccess}>
+                <View style={styles.checkIcon}>
+                  <Feather name="check" size={20} color="#000000" />
+                </View>
+                <Text style={styles.uploadSuccessText}>Insurance Documents Uploaded Successfully</Text>
               </View>
-              <Text style={styles.documentText}>Insurance Certificate</Text>
+            )}
+
+            <TouchableOpacity 
+              style={[styles.uploadButton, uploadStatus.emission && styles.uploadButtonActive]}
+              onPress={() => handleUploadDocument('emission')}
+            >
+              <Text style={[styles.uploadButtonText, uploadStatus.emission && styles.uploadButtonTextActive]}>
+                {uploadStatus.emission ? 'Upload Emission Certificate ✓' : 'Upload Emission Certificate'}
+              </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.documentItem}
-              onPress={() => handleDocumentToggle('emission')}
-            >
-              <View style={[
-                styles.checkbox,
-                documents.emission && styles.checkboxSelected
-              ]}>
-                {documents.emission && <Text style={styles.checkmark}>✓</Text>}
+            {uploadStatus.emission && (
+              <View style={styles.uploadSuccess}>
+                <View style={styles.checkIcon}>
+                  <Feather name="check" size={20} color="#000000" />
+                </View>
+                <Text style={styles.uploadSuccessText}>Emission Certificate Uploaded Successfully</Text>
               </View>
-              <Text style={styles.documentText}>Emission Test Certificate</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.documentItem}
-              onPress={() => handleDocumentToggle('inspection')}
-            >
-              <View style={[
-                styles.checkbox,
-                documents.inspection && styles.checkboxSelected
-              ]}>
-                {documents.inspection && <Text style={styles.checkmark}>✓</Text>}
-              </View>
-              <Text style={styles.documentText}>Vehicle Inspection Report</Text>
-            </TouchableOpacity>
+            )}
           </View>
-        </View>
+        )}
 
-        {/* Fee Information */}
-        <View style={styles.feeSection}>
-          <Text style={styles.feeTitle}>Processing Fee</Text>
-          <Text style={styles.feeAmount}>LKR 2,500.00</Text>
-          <Text style={styles.feeNote}>Payment will be collected upon document verification</Text>
-        </View>
+        {currentStep === 'fee' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Fee Calculation</Text>
+            
+            <View style={styles.feeRow}>
+              <Text style={styles.feeLabel}>Base License Fee</Text>
+              <Text style={styles.feeValue}>Rs. 2,500</Text>
+            </View>
+            
+            <View style={styles.feeRow}>
+              <Text style={styles.feeLabel}>Tax</Text>
+              <Text style={styles.feeValue}>Rs. 500</Text>
+            </View>
+            
+            <View style={styles.feeRow}>
+              <Text style={styles.feeLabel}>Surcharge</Text>
+              <Text style={styles.feeValue}>Rs. 100</Text>
+            </View>
+            
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>Total Fee</Text>
+              <Text style={styles.totalValue}>Rs. 3100</Text>
+            </View>
+          </View>
+        )}
 
-        {/* Submit Button */}
-        <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-          <Text style={styles.submitButtonText}>Submit Application</Text>
+        {/* Continue Button */}
+        <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
+          <Text style={styles.continueButtonText}>
+            {currentStep === 'fee' ? 'Continue' : currentStep === 'documents' ? 'Calculate Fee & Continue' : 'Continue'}
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
@@ -258,37 +150,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
   },
   content: {
-    paddingTop: 60,
     paddingBottom: 24,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
-  },
-  backButton: {
-    width: 32,
-    height: 32,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  backButtonText: {
-    fontSize: 24,
-    color: '#000000',
-    fontWeight: 'bold',
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#000000',
-  },
-  placeholder: {
-    width: 32,
   },
   section: {
     backgroundColor: '#FFFFFF',
@@ -308,16 +170,7 @@ const styles = StyleSheet.create({
     color: '#000000',
     marginBottom: 16,
   },
-  inputContainer: {
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#000000',
-    marginBottom: 8,
-  },
-  input: {
+  plateInput: {
     borderWidth: 1,
     borderColor: '#E5E5E5',
     borderRadius: 8,
@@ -326,79 +179,90 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#000000',
     backgroundColor: '#F8F8F8',
+    marginBottom: 16,
   },
-  textArea: {
-    height: 80,
-    textAlignVertical: 'top',
-  },
-  documentContainer: {
-    gap: 12,
-  },
-  documentItem: {
-    flexDirection: 'row',
+  uploadButton: {
+    backgroundColor: '#E5E5E5',
+    borderRadius: 8,
+    paddingVertical: 16,
     alignItems: 'center',
-    paddingVertical: 8,
+    marginBottom: 16,
   },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderWidth: 2,
-    borderColor: '#E5E5E5',
-    borderRadius: 4,
-    marginRight: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  checkboxSelected: {
+  uploadButtonActive: {
     backgroundColor: '#000000',
-    borderColor: '#000000',
   },
-  checkmark: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  documentText: {
-    fontSize: 16,
-    color: '#000000',
-  },
-  feeSection: {
-    backgroundColor: '#FFFFFF',
-    margin: 16,
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  feeTitle: {
+  uploadButtonText: {
     fontSize: 16,
     fontWeight: '500',
     color: '#666666',
-    marginBottom: 8,
   },
-  feeAmount: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000000',
-    marginBottom: 8,
+  uploadButtonTextActive: {
+    color: '#FFFFFF',
   },
-  feeNote: {
+  uploadSuccess: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F0F8FF',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 16,
+  },
+  checkIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  uploadSuccessText: {
     fontSize: 14,
-    color: '#666666',
-    textAlign: 'center',
+    color: '#000000',
+    flex: 1,
   },
-  submitButton: {
+  feeRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  feeLabel: {
+    fontSize: 16,
+    color: '#666666',
+  },
+  feeValue: {
+    fontSize: 16,
+    color: '#000000',
+    fontWeight: '500',
+  },
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#E5E5E5',
+    marginTop: 8,
+  },
+  totalLabel: {
+    fontSize: 18,
+    color: '#000000',
+    fontWeight: 'bold',
+  },
+  totalValue: {
+    fontSize: 18,
+    color: '#000000',
+    fontWeight: 'bold',
+  },
+  continueButton: {
     backgroundColor: '#000000',
     borderRadius: 8,
     paddingVertical: 16,
     alignItems: 'center',
     marginHorizontal: 16,
   },
-  submitButtonText: {
+  continueButtonText: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#FFFFFF',

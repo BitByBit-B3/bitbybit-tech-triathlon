@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import Feather from 'react-native-vector-icons/Feather';
 import Header from '../components/Header';
 
 const VehicleLicenseSuccessScreen = () => {
@@ -8,9 +9,9 @@ const VehicleLicenseSuccessScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Header title="Vehicle License Renewal" />
+      <Header title="VEHICLE LICENSE RENEWAL" showNotification={false} showProfile={true} />
 
+      <View style={styles.content}>
         {/* Success Message */}
         <View style={styles.successSection}>
           <Text style={styles.successTitle}>Payment Successful!</Text>
@@ -20,7 +21,7 @@ const VehicleLicenseSuccessScreen = () => {
         {/* Success Icon */}
         <View style={styles.iconSection}>
           <View style={styles.successIcon}>
-            <Text style={styles.checkmark}>✓</Text>
+            <Feather name="check" size={32} color="#000000" />
           </View>
         </View>
 
@@ -56,51 +57,24 @@ const VehicleLicenseSuccessScreen = () => {
         <TouchableOpacity style={styles.downloadButton}>
           <Text style={styles.downloadButtonText}>Download Temporary License</Text>
         </TouchableOpacity>
-      </ScrollView>
-
-      {/* Bottom Navigation */}
-      <View style={styles.bottomNav}>
-        <TouchableOpacity 
-          style={styles.navItem} 
-          onPress={() => navigation.navigate('Home' as never)}
-        >
-          <Text style={styles.navIcon}>🏠</Text>
-          <Text style={styles.navLabel}>Home</Text>
-        </TouchableOpacity>
-        <TouchableOpacity 
-          style={styles.navItem}
-          onPress={() => navigation.navigate('Chat' as never)}
-        >
-          <Text style={styles.navIcon}>💬</Text>
-          <Text style={styles.navLabel}>Chat</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[styles.navItem, styles.activeNavItem]}>
-          <Text style={styles.navIcon}>☰</Text>
-          <Text style={styles.navLabel}>Services</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.navItem}>
-          <Text style={styles.navIcon}>📄</Text>
-          <Text style={styles.navLabel}>Documents</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.navItem}>
-          <Text style={styles.navIcon}>⚙️</Text>
-          <Text style={styles.navLabel}>Settings</Text>
-        </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFFFFF' },
+  container: { 
+    flex: 1, 
+    backgroundColor: '#F5F5F5',
+  },
   content: {
-    paddingTop: 60,
+    flex: 1,
     paddingHorizontal: 16,
-    paddingBottom: 100,
+    paddingTop: 40,
+    paddingBottom: 20,
   },
   successSection: {
     alignItems: 'center',
-    marginTop: 40,
     marginBottom: 32,
   },
   successTitle: {
@@ -128,12 +102,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  checkmark: {
-    fontSize: 32,
-    color: '#000000',
-    fontWeight: 'bold',
+  detailsSection: { 
+    backgroundColor: '#FFFFFF', 
+    borderRadius: 12, 
+    padding: 20, 
+    marginBottom: 24, 
+    shadowColor: '#000', 
+    shadowOffset: { width: 0, height: 2 }, 
+    shadowOpacity: 0.1, 
+    shadowRadius: 4, 
+    elevation: 3,
   },
-  detailsSection: { backgroundColor: '#FFFFFF', borderRadius: 12, padding: 20, marginBottom: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3, borderWidth: 1, borderColor: '#D9D9D9' },
   detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -156,39 +135,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 16,
     alignItems: 'center',
-    marginHorizontal: 0,
   },
   downloadButtonText: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#FFFFFF',
-  },
-  bottomNav: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
-    borderTopColor: '#E5E5E5',
-    paddingVertical: 8,
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  navItem: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  activeNavItem: {
-    backgroundColor: '#F0F0F0',
-  },
-  navIcon: {
-    fontSize: 20,
-    marginBottom: 4,
-  },
-  navLabel: {
-    fontSize: 12,
-    color: '#666666',
   },
 });
 

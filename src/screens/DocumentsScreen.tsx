@@ -35,7 +35,7 @@ const DocumentsScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Header title="Documents" />
+        <Header title="Documents" showProfile={true} />
 
         {/* Filters */}
         <View style={styles.filterRow}>
@@ -85,8 +85,8 @@ const styles = StyleSheet.create({
   filterChipActive: { backgroundColor: '#000000', borderColor: '#000000' },
   filterText: { fontSize: 12, color: '#000000' },
   filterTextActive: { color: '#FFFFFF' },
-  list: { backgroundColor: '#FFFFFF', marginHorizontal: 16, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: '#D9D9D9' },
-  item: { flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#D9D9D9' },
+  list: { backgroundColor: '#FFFFFF', marginHorizontal: 16 },
+  item: { flexDirection: 'row', alignItems: 'center', padding: 16 },
   itemIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F5F5F5', justifyContent: 'center', alignItems: 'center', marginRight: 12 },
   itemIconText: { fontSize: 18 },
   itemInfo: { flex: 1 },

@@ -9,6 +9,15 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
+import { 
+  commonStyles, 
+  headerStyles, 
+  cardStyles, 
+  colors, 
+  spacing, 
+  typography,
+  borderRadius 
+} from '../styles';
 
 const HomeScreen = () => {
   const navigation = useNavigation();
@@ -79,18 +88,18 @@ const HomeScreen = () => {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <SafeAreaView style={commonStyles.container}>
+      <ScrollView contentContainerStyle={commonStyles.scrollContent}>
         {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.welcomeSection}>
-            <Text style={styles.welcomeText}>GOOD MORNING, USER</Text>
-          </View>
-          <TouchableOpacity style={styles.profileIcon} onPress={() => navigation.navigate('ChangePassword' as never)}>
-            <Text style={styles.profileIconText}>👤</Text>
+        <View style={headerStyles.container}>
+          <TouchableOpacity style={headerStyles.profileButton} onPress={() => navigation.navigate('Profile' as never)}>
+            <Feather name="user" size={24} color={colors.text} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.notificationButton} onPress={() => navigation.navigate('Notifications' as never)}>
-            <Feather name="bell" size={20} color="#000000" />
+          <View style={headerStyles.welcomeSection}>
+            <Text style={headerStyles.welcomeTitle}>GOOD MORNING, USER</Text>
+          </View>
+          <TouchableOpacity style={headerStyles.iconButton} onPress={() => navigation.navigate('Notifications' as never)}>
+            <Feather name="bell" size={20} color={colors.text} />
           </TouchableOpacity>
         </View>
 
@@ -102,76 +111,97 @@ const HomeScreen = () => {
             </View>
             <Text style={styles.goviTitle}>Meet Govi, your assistant</Text>
           </View>
-          
-          <Text style={styles.quickSuggestionsTitle}>Quick Suggestions</Text>
-          <View style={styles.suggestionsGrid}>
-            <TouchableOpacity style={styles.suggestionButton}>
-              <Text style={styles.suggestionText}>NIC Registration</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.suggestionButton}>
-              <Text style={styles.suggestionText}>Certificate Renewal</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.suggestionButton}>
-              <Text style={styles.suggestionText}>Certificate Renewal</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.suggestionButton}>
-              <Text style={styles.suggestionText}>Certificate Renewal</Text>
-            </TouchableOpacity>
-          </View>
-
-          <TouchableOpacity 
-            style={styles.askGoviButton}
-            onPress={() => navigation.navigate('Chat' as never)}
-          >
-            <Text style={styles.askGoviIcon}>💬</Text>
-            <Text style={styles.askGoviButtonText}>Ask me anything about government services</Text>
-          </TouchableOpacity>
         </View>
 
-        {/* Recent Activity */}
-        <View style={styles.recentSection}>
-          <Text style={styles.sectionTitle}>Recent Activity</Text>
-          <View style={styles.activityCard}>
-            {recentActivities.map((activity) => (
-              <View key={activity.id} style={styles.activityItem}>
-                <View style={styles.activityIcon}>
-                  <Text style={styles.activityIconText}>{activity.icon}</Text>
+        {/* Quick Suggestions */}
+        <View style={styles.quickSuggestionsSection}>
+          <Text style={styles.sectionTitle}>Quick Suggestions</Text>
+          <View style={styles.quickSuggestionsGrid}>
+            <TouchableOpacity style={styles.suggestionButton} onPress={() => navigation.navigate('Services' as never)}>
+              <Text style={styles.suggestionButtonText}>NIC Registration</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity style={styles.suggestionButton} onPress={() => navigation.navigate('CertificateCopy' as never)}>
+              <Text style={styles.suggestionButtonText}>Certificate Renewal</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity style={styles.suggestionButton} onPress={() => navigation.navigate('CertificateCopy' as never)}>
+              <Text style={styles.suggestionButtonText}>Certificate Renewal</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity style={styles.suggestionButton} onPress={() => navigation.navigate('CertificateCopy' as never)}>
+              <Text style={styles.suggestionButtonText}>Certificate Renewal</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Ask Anything Section */}
+        <TouchableOpacity style={styles.askAnythingSection} onPress={() => navigation.navigate('Chat' as never)}>
+          <Text style={styles.askAnythingText}>Ask me anything about government services</Text>
+        </TouchableOpacity>
+
+        {/* Recent Activities */}
+        <View style={styles.recentActivitiesSection}>
+          <Text style={styles.sectionTitle}>Recent Activities</Text>
+          <View style={cardStyles.listCard}>
+            {recentActivities.map((activity, index) => (
+              <View key={activity.id} style={[
+                cardStyles.listItem,
+                index === recentActivities.length - 1 && cardStyles.listItemLast
+              ]}>
+                <View style={cardStyles.listItemIcon}>
+                  <Text style={cardStyles.listItemIconText}>{activity.icon}</Text>
                 </View>
-                <View style={styles.activityInfo}>
-                  <Text style={styles.activityTitle}>{activity.title}</Text>
-                  <Text style={styles.activitySubtitle}>{activity.subtitle}</Text>
+                <View style={cardStyles.listItemInfo}>
+                  <Text style={cardStyles.listItemTitle}>{activity.title}</Text>
+                  <Text style={cardStyles.listItemSubtitle}>{activity.subtitle}</Text>
+                  <Text style={cardStyles.listItemMeta}>{activity.time}</Text>
                 </View>
-                <Text style={styles.activityDate}>{activity.time}</Text>
+                <View style={[
+                  cardStyles.statusBadge,
+                  activity.status === 'completed' && cardStyles.statusSuccess,
+                  activity.status === 'processing' && cardStyles.statusPending,
+                  activity.status === 'applied' && cardStyles.statusPending
+                ]}>
+                  <Text style={[
+                    cardStyles.statusText,
+                    activity.status === 'completed' && cardStyles.statusTextSuccess,
+                    (activity.status === 'processing' || activity.status === 'applied') && cardStyles.statusTextPending
+                  ]}>
+                    {activity.status}
+                  </Text>
+                </View>
               </View>
             ))}
           </View>
         </View>
 
         {/* Popular Services */}
-        <View style={styles.popularSection}>
-          <View style={styles.popularHeader}>
-            <Text style={styles.sectionTitle}>Popular Services</Text>
-            <View style={styles.trendingBadge}>
-              <Text style={styles.trendingIcon}>📈</Text>
-              <Text style={styles.trendingText}>Most Used this Week</Text>
-            </View>
-          </View>
-          
+        <View style={styles.popularServicesSection}>
+          <Text style={styles.sectionTitle}>Popular Services</Text>
           {popularServices.map((service) => (
-            <View key={service.id} style={styles.popularCard}>
-              <View style={styles.popularIcon}>
-                <Text style={styles.popularIconText}>{service.icon}</Text>
+            <View key={service.id} style={cardStyles.card}>
+              <View style={styles.serviceHeader}>
+                <View style={styles.serviceIcon}>
+                  <Text style={styles.serviceIconText}>{service.icon}</Text>
+                </View>
+                <View style={styles.serviceInfo}>
+                  <Text style={cardStyles.cardTitle}>{service.title}</Text>
+                  <Text style={cardStyles.cardContent}>{service.subtitle}</Text>
+                </View>
               </View>
-              <View style={styles.popularInfo}>
-                <Text style={styles.popularTitle}>{service.title}</Text>
-                <Text style={styles.popularSubtitle}>{service.subtitle}</Text>
-                <View style={styles.popularStats}>
-                  <Text style={styles.popularStatLabel}>Processing Time</Text>
-                  <Text style={styles.popularStatValue}>{service.processingTime}</Text>
-                  <Text style={styles.popularStatLabel}>Success Rate</Text>
-                  <Text style={styles.popularStatValue}>{service.successRate}</Text>
-                  <Text style={styles.popularStatLabel}>Queue</Text>
-                  <Text style={styles.popularStatValue}>{service.queue}</Text>
+              <View style={styles.serviceStats}>
+                <View style={styles.statItem}>
+                  <Text style={styles.statLabel}>Processing Time</Text>
+                  <Text style={styles.statValue}>{service.processingTime}</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Text style={styles.statLabel}>Success Rate</Text>
+                  <Text style={styles.statValue}>{service.successRate}</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Text style={styles.statLabel}>Queue</Text>
+                  <Text style={styles.statValue}>{service.queue}</Text>
                 </View>
               </View>
             </View>
@@ -183,256 +213,116 @@ const HomeScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F5F5',
-  },
-  content: {
-    paddingHorizontal: 16,
-    paddingTop: 60,
-    paddingBottom: 16,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-    marginTop: 0,
-  },
-  welcomeSection: {
-    flex: 1,
-  },
-  welcomeText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#000000',
-    letterSpacing: 0.5,
-  },
-  profileIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#E5E5E5',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 8,
-  },
-  profileIconText: {
-    fontSize: 20,
-  },
-  notificationButton: {
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  notificationIcon: {
-    fontSize: 20,
-  },
   goviSection: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    backgroundColor: colors.backgroundLight,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.lg,
   },
   goviHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
   },
   goviIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#E5E5E5',
+    backgroundColor: colors.white,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: spacing.md,
   },
   goviIconText: {
     fontSize: 20,
   },
   goviTitle: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#000000',
-    flex: 1,
+    ...typography.h5,
+    color: colors.text,
   },
-  quickSuggestionsTitle: {
-    fontSize: 14,
-    color: '#666666',
-    marginBottom: 12,
+  quickSuggestionsSection: {
+    marginBottom: spacing.lg,
   },
-  suggestionsGrid: {
+  quickSuggestionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 16,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm,
   },
   suggestionButton: {
-    backgroundColor: '#F0F0F0',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    marginRight: 8,
-    marginBottom: 8,
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    marginRight: spacing.sm,
+    marginBottom: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
   },
-  suggestionText: {
-    fontSize: 12,
-    color: '#666666',
+  suggestionButtonText: {
+    ...typography.body,
+    color: colors.text,
+    fontSize: 14,
   },
-  askGoviButton: {
-    backgroundColor: '#000000',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    flexDirection: 'row',
+  askAnythingSection: {
+    backgroundColor: colors.backgroundDark,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.xl,
     alignItems: 'center',
   },
-  askGoviIcon: {
-    fontSize: 16,
-    marginRight: 8,
-  },
-  askGoviButtonText: {
-    fontSize: 14,
-    color: '#FFFFFF',
-    flex: 1,
+  askAnythingText: {
+    ...typography.body,
+    color: colors.white,
+    textAlign: 'center',
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#000000',
-    marginBottom: 16,
+    ...typography.h4,
+    marginBottom: spacing.md,
+    marginHorizontal: spacing.lg,
   },
-  recentSection: {
-    marginBottom: 24,
+  recentActivitiesSection: {
+    marginBottom: spacing.xl,
   },
-  activityCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+  popularServicesSection: {
+    marginBottom: spacing.xl,
   },
-  activityItem: {
+  serviceHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
-  activityIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#F5F5F5',
+  serviceIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: colors.backgroundLight,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: spacing.md,
   },
-  activityIconText: {
-    fontSize: 16,
+  serviceIconText: {
+    fontSize: 24,
   },
-  activityInfo: {
+  serviceInfo: {
     flex: 1,
   },
-  activityTitle: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#000000',
-  },
-  activitySubtitle: {
-    fontSize: 12,
-    color: '#666666',
-  },
-  activityDate: {
-    fontSize: 12,
-    color: '#666666',
-  },
-  popularSection: {
-    marginBottom: 24,
-  },
-  popularHeader: {
+  serviceStats: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
   },
-  trendingBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F0F0F0',
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  trendingIcon: {
-    fontSize: 12,
-    marginRight: 4,
-  },
-  trendingText: {
-    fontSize: 10,
-    color: '#666666',
-  },
-  popularCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    flexDirection: 'row',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  popularIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F5F5F5',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  popularIconText: {
-    fontSize: 20,
-  },
-  popularInfo: {
-    flex: 1,
-  },
-  popularTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#000000',
-    marginBottom: 4,
-  },
-  popularSubtitle: {
-    fontSize: 12,
-    color: '#666666',
-    marginBottom: 8,
-  },
-  popularStats: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  statItem: {
     alignItems: 'center',
   },
-  popularStatLabel: {
-    fontSize: 12,
-    color: '#666666',
-    marginRight: 4,
+  statLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginBottom: spacing.xs,
   },
-  popularStatValue: {
-    fontSize: 12,
-    color: '#000000',
-    fontWeight: '500',
-    marginRight: 12,
+  statValue: {
+    ...typography.label,
+    color: colors.text,
   },
 });
 

@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(npx:*)",
+      "Bash(gradlew.bat clean:*)",
+      "Bash(./gradlew.bat clean:*)",
+      "Bash(./gradlew.bat:*)",
+      "Bash(npm install:*)",
+      "Bash(mkdir:*)",
+      "Bash(./gradlew:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(xcopy:*)",
+      "Bash(robocopy:*)",
+      "Bash(powershell:*)",
+      "Bash(rm:*)",
+      "Bash(.gradlew.bat clean)",
+      "Bash(git add:*)",
+      "Bash(git push:*)",
+      "Bash(find:*)",
+      "Bash(taskkill:*)",
+      "Bash(npm start)",
+      "mcp__ide__getDiagnostics",
+      "Bash(mv:*)"
+    ],
+    "deny": []
+  }
+}
